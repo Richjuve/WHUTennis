@@ -43,6 +43,10 @@ router.put('/:id', auth, async (req, res) => {
       if (detail.walkover) {
         winner_id = detail.winnerWalkover === 1 ? match.player1_id : match.player2_id;
       } else if (detail.sets) {
+        // ✅ 空比分直接拒绝
+        if (detail.sets.length === 0) {
+          return res.status(400).json({ error: '请至少录入一盘比分' });
+        }
         let p1Sets = 0, p2Sets = 0;
         detail.sets.forEach(set => {
           const g1 = parseInt(set[0]), g2 = parseInt(set[1]);

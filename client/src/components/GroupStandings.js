@@ -49,6 +49,8 @@ export default function GroupStandings({ stageId, matches, user, onUpdate, tourn
     playerMatches.forEach(m => {
       try {
         const detail = JSON.parse(m.score_detail);
+        // ✅ 跳过 sets 为空的无效记录
+        if (!detail.walkover && (!detail.sets || detail.sets.length === 0)) return;
         const isPlayer1 = m.player1_id === playerId;
 
         let iWin;
