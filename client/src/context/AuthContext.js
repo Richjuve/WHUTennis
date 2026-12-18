@@ -20,8 +20,8 @@ export default function AuthProvider({ children }) {
     }
   }, []);
 
- const login = async (studentId, password) => {
-  const res = await axios.post('/api/auth/login', { student_id: studentId, password });
+ const login = async (username, password) => {
+  const res = await axios.post('/api/auth/login', { username, password });
   localStorage.setItem('token', res.data.token);
   setUser(res.data.user);
 };

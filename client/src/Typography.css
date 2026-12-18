@@ -1,0 +1,64 @@
+:root {
+  --whu-font-ui: Inter, system-ui, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --whu-font-choice: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Inter, system-ui, sans-serif;
+  --whu-text-caption: .8125rem;
+  --whu-text-label: .875rem;
+  --whu-text-body: .9375rem;
+  --whu-text-control: 1rem;
+}
+body { font-family: var(--whu-font-ui); font-size: var(--whu-text-control); line-height: 1.5; }
+small, .small, .badge { font-size: var(--whu-text-caption); }
+.form-label, th { font-size: var(--whu-text-label); }
+.table { font-size: var(--whu-text-body); }
+.form-control, .form-select, .btn, .nav-link { font-size: var(--whu-text-control); }
+.btn-sm, .form-control-sm, .form-select-sm { font-size: var(--whu-text-body); }
+.tb-button, .tb-tabs button, .stage-editor-page .btn { font-size: var(--whu-text-body); }
+.tb-field :is(input, select), .tb-entry-edit-field :is(input, select) { font-size: var(--whu-text-control); }
+.tb-panel-heading h3, .tb-rail-heading h3 { font-size: 1.125rem; }
+.tb-workspace-heading h2, .stage-editor-page .stage-editor-page-heading h5 { font-size: 1.625rem; }
+.tb-entry-member-details, .tb-panel-heading p, .stage-editor-card-heading small, .schedule-row span { color: #66586e; }
+.schedule-time, .tb-stat strong { font-variant-numeric: tabular-nums; }
+
+/* Use the same option typography for custom-styled and Bootstrap selects, including modals. */
+body select:is(select, .form-select) {
+  font-family: var(--whu-font-choice);
+  font-size: var(--whu-text-control);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .01em;
+}
+body select option {
+  font-family: var(--whu-font-choice);
+  font-weight: 400;
+}
+.management-fields .tb-field:has(select) label {
+  font-family: var(--whu-font-choice);
+  font-size: var(--whu-text-label);
+  font-weight: 600;
+}
+/* Score components which previously inherited the body font retain that stack. */
+.whu-score-original {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Keep native dropdown behavior while sharing the closed control's chrome. */
+select.whu-compact-select {
+  appearance: none;
+  min-height: 2.45rem;
+  padding: .4rem 2rem .4rem .75rem;
+  border: 1px solid #dbcbe3;
+  border-radius: .65rem;
+  color: #482659;
+  background: linear-gradient(45deg, transparent 50%, #733e8a 50%) calc(100% - 1.05rem) center / .3rem .3rem no-repeat,
+              linear-gradient(135deg, #733e8a 50%, transparent 50%) calc(100% - .75rem) center / .3rem .3rem no-repeat,
+              #fbf8fc;
+}
+select.whu-compact-select:hover {
+  border-color: #b68bc7;
+}
+select.whu-compact-select:focus-visible {
+  border-color: #73278f;
+  outline: 2px solid #73278f;
+  outline-offset: 2px;
+  box-shadow: none;
+}

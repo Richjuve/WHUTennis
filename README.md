@@ -25,7 +25,7 @@ npm run install-all
 npm run dev
 浏览器打开 http://localhost:3000
 
-默认管理员：姓名 admin，学号 000000，密码 000000
+新数据库首次启动时创建管理员账号 `admin`，随机密码显示在启动终端。也可用环境变量 `TENNIS_ADMIN_PASSWORD` 指定初始密码。已有账号沿用数据库中保存的密码。
 EOF
 
 git add README.md

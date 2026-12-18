@@ -1,3 +1,4 @@
+import {GroupMatrix, GroupNavigation, useGroupView} from './MatchPresentation';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -5,15 +6,18 @@ import ScoreModal from './ScoreModal';
 
 export default function GroupStandings({ stageId, matches, user, onUpdate, tournamentConfig }) {
   const [groups, setGroups] = useState([]);
+  const groupView=useGroupView(stageId,groups);
   const [groupMembers, setGroupMembers] = useState({});
   const [rankings, setRankings] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState(null);
   const [gamesPerSet, setGamesPerSet] = useState(6);
+  const [stageBestOfSets, setStageBestOfSets] = useState(null);
 
   useEffect(() => {
     axios.get(`/api/stages/${stageId}`).then(res => {
       setGamesPerSet(res.data.games_per_set || 6);
+      setStageBestOfSets(res.data.scoring_config?.bestOfSets || null);
     });
     axios.get(`/api/stages/${stageId}/groups`).then(res => {
       setGroups(res.data);
@@ -128,155 +132,36 @@ export default function GroupStandings({ stageId, matches, user, onUpdate, tourn
   };
 
   const handleMatchClick = (match) => {
-    if (!user || !match.id) return;
+    if (!match.id) return;
     setSelectedMatch(match);
     setShowModal(true);
   };
 
   const getGroupMatches = (groupId) => matches.filter(m => m.group_id === groupId);
 
-  const formatScore = (score) => {
-    const str = String(score);
-    const m = str.match(/^(\d+)\((\d+)\)$/);
-    if (m) {
-      const superscripts = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-      const sup = m[2].split('').map(c => superscripts[c] || c).join('');
-      return <span>{m[1]}<sup style={{ fontSize: '0.85em' }}>{sup}</sup></span>;
-    }
-    return str;
-  };
-
   return (
     <div>
-      {groups.map(group => {
+      <GroupNavigation groups={groups} {...groupView} />
+      {groups.filter(group=>group.id===groupView.group?.id).map(group => {
         const groupMatches = getGroupMatches(group.id);
         return (
           <div key={group.id} className="card mb-4 border-0 shadow-sm" style={{ borderRadius: 16 }}>
             <div className="card-header bg-white border-0 pt-3 pb-2">
-              <h6 className="fw-bold mb-0" style={{ color: '#333', fontSize: '1.2rem'}}>{group.name} - 比赛对阵</h6>
-              {groupMatches.length === 0 && (
+              <h6 className="fw-bold mb-0" style={{ color: '#333', fontSize: '1.2rem'}}>{group.name}</h6>
+              {groupView.view==='matches' && groupMatches.length === 0 && (
                 <small className="text-muted">请先在管理后台生成对阵</small>
               )}
             </div>
 
-            {groupMatches.length > 0 && (
-              <div className="px-3 pt-2">
-                <div className="row g-2">
-                  {groupMatches.map(match => {
-                    let sets = [];
-                    let walkover = false;
-                    let walkoverType = 'wo';
-
-                    if (match.score_detail) {
-                      try {
-                        const detail = JSON.parse(match.score_detail);
-                        if (detail.walkover) {
-                          walkover = true;
-                          walkoverType = detail.walkoverType || 'wo';
-                        } else if (detail.sets) {
-                          sets = detail.sets;
-                        }
-                      } catch(e) {}
-                    }
-
-                    const p1Name = `${match.player1_name || 'TBD'}${match.player1_seed ? `[${match.player1_seed}]` : ''}`;
-                    const p2Name = `${match.player2_name || 'TBD'}${match.player2_seed ? `[${match.player2_seed}]` : ''}`;
-                    const p1Winner = match.winner_id === match.player1_id;
-                    const p2Winner = match.winner_id === match.player2_id;
-                    const isFinished = match.status === 'finished';
-
-                    return (
-                      <div key={match.id} className="col-12 col-md-6">
-                        <div
-                          className={`border p-3 bg-white rounded-3`}
-                          style={{
-                            cursor: user ? 'pointer' : 'default',
-                            boxShadow: isFinished && (p1Winner || p2Winner) ? '0 2px 12px rgba(123, 31, 162, 0.1)' : '0 1px 3px rgba(0,0,0,0.05)',
-                            borderLeft: isFinished && (p1Winner || p2Winner) ? '4px solid #7B1FA2' : '1px solid #e0e0e0',
-                            transition: 'all 0.2s',
-                            minHeight: '60px'
-                          }}
-                          onClick={() => handleMatchClick(match)}
-                          title={user ? (isFinished ? '点击查看/编辑比分' : '点击录入比分') : ''}
-                        >
-                          <table className="mb-0" style={{ fontSize: '1.0rem', width: '100%' }}>
-                            <tbody>
-                              <tr>
-                                <td
-                                  className={`py-1 text-nowrap ${p1Winner ? 'fw-bold' : ''}`}
-                                  style={{
-                                    paddingRight: 12, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis',
-                                    color: p1Winner ? '#7B1FA2' : '#333'
-                                  }}
-                                >
-                                  {p1Name}
-                                </td>
-                                {sets.map((set, idx) => {
-                                  const g1 = parseInt(set[0]);
-                                  const g2 = parseInt(set[1]);
-                                  const p1WonSet = !isNaN(g1) && !isNaN(g2) && g1 > g2;
-                                  return (
-                                    <td key={idx} className={`text-center px-0 py-1 ${p1WonSet ? 'fw-bold' : ''}`}
-                                      style={{ width: 32, color: p1WonSet ? '#7B1FA2' : '#333', fontSize: '1.0rem', fontFamily: '"Futura", system-ui, -apple-system, sans-serif' }}>
-                                      {formatScore(set[0])}
-                                    </td>
-                                  );
-                                })}
-                                {walkover && walkoverType === 'wo' && p1Winner && (
-                                  <td className="text-center fw-bold" style={{ width: 40, color: '#7B1FA2', fontFamily: '"Futura", "Segoe UI", system-ui, -apple-system, sans-serif'}}>W/O</td>
-                                )}
-                                {walkover && walkoverType === 'ret' && !p1Winner && (
-                                  <td className="text-center fw-bold" style={{ width: 40, color: '#E57373', fontFamily: '"Futura", "Segoe UI", system-ui, -apple-system, sans-serif'}}>RET.</td>
-                                )}
-                                {walkover && walkoverType === 'wo' && !p1Winner && <td style={{ width: 40 }}></td>}
-                                {walkover && walkoverType === 'ret' && p1Winner && <td style={{ width: 40 }}></td>}
-                                {!walkover && !isFinished && <td className="text-center text-muted" style={{ width: 32 }}>-</td>}
-                              </tr>
-                              <tr>
-                                <td
-                                  className={`py-1 text-nowrap ${p2Winner ? 'fw-bold' : ''}`}
-                                  style={{
-                                    paddingRight: 12, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis',
-                                    color: p2Winner ? '#7B1FA2' : '#333'
-                                  }}
-                                >
-                                  {p2Name}
-                                </td>
-                                {sets.map((set, idx) => {
-                                  const g1 = parseInt(set[0]);
-                                  const g2 = parseInt(set[1]);
-                                  const p2WonSet = !isNaN(g1) && !isNaN(g2) && g2 > g1;
-                                  return (
-                                    <td key={idx} className={`text-center px-0 py-1 ${p2WonSet ? 'fw-bold' : ''}`}
-                                      style={{ width: 32, color: p2WonSet ? '#7B1FA2' : '#333', fontSize: '1.0rem', fontFamily: '"Futura", system-ui, -apple-system, sans-serif' }}>
-                                      {formatScore(set[1])}
-                                    </td>
-                                  );
-                                })}
-                                {walkover && walkoverType === 'wo' && p2Winner && (
-                                  <td className="text-center fw-bold" style={{ width: 40, color: '#7B1FA2', fontFamily: '"Futura", "Segoe UI", system-ui, -apple-system, sans-serif'}}>W/O</td>
-                                )}
-                                {walkover && walkoverType === 'ret' && !p2Winner && (
-                                  <td className="text-center fw-bold" style={{ width: 40, color: '#E57373', fontFamily: '"Futura", "Segoe UI", system-ui, -apple-system, sans-serif'}}>RET.</td>
-                                )}
-                                {walkover && walkoverType === 'wo' && !p2Winner && <td style={{ width: 40 }}></td>}
-                                {walkover && walkoverType === 'ret' && p2Winner && <td style={{ width: 40 }}></td>}
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
+            {groupView.view==='matches' ? <div className="px-3 pb-3">
+              <GroupMatrix members={(groupMembers[group.id] || []).map(member=>({id:member.player_id,name:member.player_name,seed:member.player_seed}))}
+                matches={groupMatches} onSelect={handleMatchClick} />
+            </div> : (
             <div className="card-footer bg-white border-0 px-3 pb-3">
               <h6 className="fw-bold mb-2" style={{ color: '#333', fontSize: '1.2rem'}}>当前排名</h6>
-              <div className="table-responsive">
-                <table className="table table-sm table-borderless align-middle">
-                  <thead className="text-muted" style={{ fontSize: '0.8rem' }}>
+              <div className="table-responsive whu-ranking-scroll" tabIndex={0} role="region" aria-label="小组排名">
+                <table className="whu-ranking-table align-middle">
+                  <thead style={{ fontSize: 'var(--whu-text-label)' }}>
                     <tr>
                       <th className="text-center text-nowrap">#</th>
                       <th className="text-nowrap">选手</th>
@@ -288,20 +173,20 @@ export default function GroupStandings({ stageId, matches, user, onUpdate, tourn
                       {user && <th className="text-center text-nowrap">调整</th>}
                     </tr>
                   </thead>
-                  <tbody style={{ fontSize: '0.9rem' }}>
-                    {(groupMembers[group.id] || [])
+                  <tbody style={{ fontSize: 'var(--whu-text-body)' }}>
+                    {[...(groupMembers[group.id] || [])]
                       .sort((a, b) => {
                         const ra = rankings[group.id]?.find(r => r.player_id === a.player_id)?.rank || 999;
                         const rb = rankings[group.id]?.find(r => r.player_id === b.player_id)?.rank || 999;
                         return ra - rb;
                       })
-                      .map((member, idx) => {
+                      .map(member => {
                         const currentRank = rankings[group.id]?.find(r => r.player_id === member.player_id)?.rank || '-';
-                        const stats = calcPlayerStats(member.player_id, group.id, tournamentConfig?.bestOfSets || 3);
+                        const stats = calcPlayerStats(member.player_id, group.id, stageBestOfSets || tournamentConfig?.bestOfSets || 3);
                         return (
-                          <tr key={member.player_id} style={{ backgroundColor: idx % 2 === 0 ? '#fafafa' : '#fff' }}>
+                          <tr key={member.player_id}>
                             <td className="text-center fw-bold text-nowrap" style={{ color: '#7B1FA2' }}>{currentRank}</td>
-                            <td className="text-nowrap">{member.player_name}{member.player_seed ? `[${member.player_seed}]` : ''}</td>
+                            <td className="text-nowrap"><span className="whu-cell-name" title={member.player_name}>{member.player_name}</span>{member.player_seed ? `[${member.player_seed}]` : ''}</td>
                             <td className="text-center text-nowrap">{stats.winMatches}-{stats.lostMatches}</td>
                             <td className="text-center text-nowrap">{stats.winSets}-{stats.lostSets}</td>
                             <td className="text-center text-nowrap">{stats.setWinRate}</td>
@@ -320,12 +205,14 @@ export default function GroupStandings({ stageId, matches, user, onUpdate, tourn
                 </table>
               </div>
             </div>
+            )}
           </div>
         );
       })}
 
       {selectedMatch && (
         <ScoreModal
+          readOnly={!user}
           match={selectedMatch}
           tournamentConfig={tournamentConfig}
           show={showModal}

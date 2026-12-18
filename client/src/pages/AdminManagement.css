@@ -1,0 +1,228 @@
+/* WHU Tennis administration workspace */
+.whu-admin-layout {
+  --whu-ink: #24152f;
+  --whu-muted: #7b7184;
+  --whu-purple: #6d2b8b;
+  --whu-purple-dark: #321343;
+  --whu-purple-soft: #f4edf8;
+  --whu-line: #e9e2ed;
+  --whu-panel: #fff;
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  color: var(--whu-ink);
+  margin: -1rem auto 0;
+  max-width: 1440px;
+}
+.whu-admin-layout.stage-mode { display: block; }
+.whu-admin-sidebar {
+  min-height: calc(100vh - 100px);
+  background: linear-gradient(180deg, #321343 0%, #422052 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px 15px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 76px;
+}
+.whu-admin-brand { display:flex; align-items:center; gap:11px; padding: 2px 8px 28px; }
+.whu-admin-brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:#fff; color:#54236c; font-weight:900; font-size:20px; }
+.whu-admin-brand-name { font-weight:800; letter-spacing:.12em; font-size:var(--whu-text-caption); }
+.whu-admin-brand-sub { color:#cbb7d7; font-size:var(--whu-text-caption); letter-spacing:.16em; margin-top:3px; }
+.whu-admin-nav-label { color:#bba8c7; font-size:var(--whu-text-caption); letter-spacing:.15em; text-transform:uppercase; padding:0 10px 9px; }
+.whu-admin-nav { display:grid; gap:5px; }
+.whu-admin-nav-item { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:10px; color:#e6dceb; text-decoration:none; font-size:var(--whu-text-label); transition:.18s ease; }
+.whu-admin-nav-item:hover { background:rgba(255,255,255,.09); color:#fff; }
+.whu-admin-nav-item.active { background:#fff; color:#45205c; font-weight:700; box-shadow:0 5px 18px rgba(16,5,23,.15); }
+.whu-admin-nav-icon { width:20px; text-align:center; font-size:18px; }
+.whu-admin-sidebar-bottom { margin-top:auto; padding:24px 7px 0; }
+.whu-admin-user { display:flex; align-items:center; gap:10px; padding:12px 5px; border-top:1px solid rgba(255,255,255,.15); }
+.whu-admin-avatar { width:32px; height:32px; border-radius:50%; background:#d9c2e6; color:#422052; display:grid; place-items:center; font-weight:800; }
+.whu-admin-user-name { font-size:var(--whu-text-caption); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.whu-admin-user-role { font-size:var(--whu-text-caption); color:#cbb7d7; margin-top:2px; }
+.whu-admin-back-link { display:block; padding:8px 5px; color:#d7c7df; font-size:var(--whu-text-caption); text-decoration:none; }
+.whu-admin-back-link:hover { color:#fff; }
+.whu-admin-main { min-width:0; padding:5px 0 45px; }
+.whu-admin-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 25px; }
+.whu-admin-topbar h1 { font-size:25px; line-height:1.2; font-weight:800; margin:3px 0 0; color:var(--whu-ink); }
+.whu-admin-eyebrow,.whu-section-kicker { font-size:var(--whu-text-caption); letter-spacing:.16em; font-weight:800; color:#8d719d; }
+.whu-admin-top-actions { display:flex; align-items:center; gap:10px; }
+.whu-admin-role-pill { background:#f2eaf6; color:#613079; padding:6px 10px; border-radius:30px; font-size:var(--whu-text-caption); font-weight:700; }
+.whu-admin-login-required { max-width:420px; margin:80px auto; text-align:center; padding:36px; background:#fff; border:1px solid var(--whu-line); border-radius:18px; }
+.whu-admin-login-icon { font-size:34px; margin-bottom:12px; }
+
+.whu-workspace { display:flex; flex-direction:column; gap:22px; }
+.whu-workspace-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.whu-workspace-hero h2 { font-size:24px; font-weight:800; margin:5px 0 4px; color:var(--whu-ink); }
+.whu-workspace-hero p { color:var(--whu-muted); margin:0; font-size:var(--whu-text-label); }
+.whu-create-button { white-space:nowrap; padding:10px 16px; }
+.whu-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.whu-stat-card { background:#fff; border:1px solid var(--whu-line); border-radius:14px; padding:16px 18px; display:flex; flex-direction:column; gap:3px; }
+.whu-stat-card span { color:#796e80; font-size:var(--whu-text-caption); font-weight:600; }
+.whu-stat-card strong { color:#321343; font-size:27px; line-height:1.15; font-weight:800; }
+.whu-stat-card small { color:#a49aa9; font-size:var(--whu-text-caption); }
+.whu-panel { background:#fff; border:1px solid var(--whu-line); border-radius:16px; padding:20px; box-shadow:0 4px 18px rgba(43,20,55,.035); }
+.whu-panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.whu-panel-heading h3 { font-size:17px; font-weight:800; margin:4px 0; color:var(--whu-ink); }
+.whu-panel-heading p { margin:3px 0 0; color:var(--whu-muted); font-size:var(--whu-text-caption); }
+.whu-icon-button { border:0; background:#f6f2f7; color:#66556e; width:30px; height:30px; border-radius:50%; font-size:21px; line-height:1; }
+.whu-helper-text { color:#95899a; font-size:var(--whu-text-caption); margin-top:10px; }
+.whu-list-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.whu-list-toolbar h3 { font-size:17px; font-weight:800; margin:0; }
+.whu-list-toolbar > div:first-child span { color:#968b9a; font-size:var(--whu-text-caption); }
+.whu-filters { display:flex; align-items:center; gap:8px; }
+.whu-filters .form-control { width:220px; }
+.whu-filters .form-select { width:130px; }
+.whu-tournament-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.whu-tournament-card { background:#fff; border:1px solid var(--whu-line); border-radius:16px; padding:18px; min-width:0; transition:box-shadow .18s,border-color .18s,transform .18s; }
+.whu-tournament-card:hover { border-color:#d7c5e1; box-shadow:0 9px 25px rgba(55,26,70,.07); transform:translateY(-1px); }
+.whu-tournament-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.whu-tournament-year { color:#846d90; font-size:var(--whu-text-caption); font-weight:700; }
+.whu-tournament-year span { color:#c3b7c9; padding:0 3px; }
+.whu-status-pill { border-radius:30px; padding:5px 9px; font-size:var(--whu-text-caption); font-weight:700; white-space:nowrap; }
+.whu-status-pill.ongoing { background:#e8f5ed; color:#287346; }
+.whu-status-pill.upcoming { background:#f1eaf7; color:#673585; }
+.whu-status-pill.finished { background:#f1eff2; color:#786e7c; }
+.whu-tournament-title { color:#2c1c35; font-size:19px; font-weight:800; margin:11px 0 10px; }
+.whu-tournament-meta { display:flex; flex-wrap:wrap; gap:7px 14px; color:#8d8293; font-size:var(--whu-text-caption); }
+.whu-tournament-meta .is-hidden { color:#8b6570; }
+.whu-tournament-meta .is-public { color:#43815c; }
+.whu-tournament-card-actions { display:flex; align-items:center; gap:7px; margin-top:18px; padding-top:14px; border-top:1px solid #f0ebf2; }
+.whu-tournament-card-actions .btn { font-size:var(--whu-text-caption); padding:7px 11px; }
+.whu-card-more { margin-left:auto; display:flex; gap:5px; }
+.whu-card-more .btn { border:1px solid #e9e2ed; background:#fff; color:#685b70; }
+.whu-card-more .btn:hover { background:#f6f1f8; color:#57256f; }
+.whu-card-inline-status { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; color:#978c9c; font-size:var(--whu-text-caption); }
+.whu-card-inline-status .form-select { width:125px; }
+.whu-empty-state { background:#fff; border:1px dashed #d9cedf; border-radius:16px; padding:44px 20px; text-align:center; color:#8b8090; font-size:var(--whu-text-label); }
+.whu-empty-state h4 { color:#3b2944; font-size:16px; font-weight:800; margin:8px 0; }
+.whu-empty-state p { font-size:var(--whu-text-caption); margin:0; }
+.whu-empty-icon { font-size:34px; color:#8c65a0; margin-bottom:8px; }
+.whu-loading-dot { width:18px; height:18px; border:2px solid #e7dcec; border-top-color:#6d2b8b; border-radius:50%; display:inline-block; vertical-align:middle; margin-right:8px; animation:whu-spin .8s linear infinite; }
+@keyframes whu-spin { to { transform:rotate(360deg); } }
+.whu-modal-backdrop { position:fixed; inset:0; z-index:2000; background:rgba(24,12,31,.48); display:flex; align-items:center; justify-content:center; padding:20px; }
+.whu-modal-card { background:#fff; border-radius:18px; border:1px solid #e8dfec; width:min(620px,100%); max-height:90vh; overflow:auto; padding:22px; box-shadow:0 24px 80px rgba(20,8,28,.25); }
+.whu-event-modal { width:min(760px,100%); }
+.whu-modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:22px; padding-top:15px; border-top:1px solid #eee8f1; }
+.whu-event-create { background:#faf7fb; border:1px solid #eee6f2; border-radius:12px; padding:14px; margin-bottom:14px; }
+.whu-event-list { display:grid; gap:8px; }
+.whu-event-row { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #eee8f1; border-radius:11px; }
+.whu-event-icon { width:34px; height:34px; flex:none; border-radius:10px; background:#f1e9f6; color:#6d2b8b; display:grid; place-items:center; font-size:15px; }
+.whu-event-row > div:nth-child(2) { flex:1; min-width:0; }
+.whu-event-row strong { display:block; color:#35223e; font-size:var(--whu-text-caption); }
+.whu-event-row small { display:block; color:#9a8e9e; font-size:var(--whu-text-caption); margin-top:3px; }
+.whu-event-status { color:#8b7d90; font-size:var(--whu-text-caption); }
+.whu-empty-inline { color:#93869a; font-size:var(--whu-text-caption); padding:14px; background:#faf8fb; border-radius:10px; }
+
+.whu-stage-workspace { color:var(--whu-ink); }
+.whu-stage-breadcrumb { display:flex; align-items:center; gap:9px; font-size:var(--whu-text-caption); color:#96899c; margin:0 0 15px; }
+.whu-stage-breadcrumb a { color:#6d2b8b; text-decoration:none; font-weight:700; }
+.whu-stage-page-header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:20px; }
+.whu-stage-page-header h1 { font-size:24px; font-weight:850; margin:5px 0; color:#2b1935; }
+.whu-stage-page-header p { color:#8b8091; font-size:var(--whu-text-caption); margin:0; }
+.whu-stage-header-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.whu-stage-header-actions .btn { font-size:var(--whu-text-caption); }
+.whu-event-switcher { background:#fff; border:1px solid var(--whu-line); border-radius:15px; padding:14px 16px; margin-bottom:16px; }
+.whu-event-switcher-label { font-size:var(--whu-text-caption); color:#8d7c96; font-weight:800; letter-spacing:.08em; margin-bottom:10px; }
+.whu-event-tabs { display:flex; gap:8px; overflow-x:auto; }
+.whu-event-tab { border:1px solid #e9e1ed; background:#fff; border-radius:10px; color:#5b4a63; display:flex; align-items:center; gap:8px; padding:9px 12px; white-space:nowrap; font-size:var(--whu-text-caption); font-weight:700; }
+.whu-event-tab > span { color:#7a3a94; }
+.whu-event-tab small { font-size:var(--whu-text-caption); color:#9b8fa0; font-weight:500; }
+.whu-event-tab.active { background:#f5eff8; border-color:#cbb3d8; color:#57256f; box-shadow:inset 0 0 0 1px #eadff0; }
+.whu-stage-layout { display:grid; grid-template-columns:280px minmax(0,1fr); gap:16px; align-items:start; }
+.whu-stage-rail { background:#fff; border:1px solid var(--whu-line); border-radius:15px; padding:15px; }
+.whu-stage-rail-heading { display:flex; align-items:center; justify-content:space-between; }
+.whu-stage-rail-heading h3 { font-size:16px; font-weight:800; margin:4px 0 0; }
+.whu-count-pill { border-radius:30px; padding:4px 8px; background:#f2eaf6; color:#6d2b8b; font-size:var(--whu-text-caption); font-weight:800; }
+.whu-stage-rail-help { color:#9a8e9e; font-size:var(--whu-text-caption); margin:8px 0 12px; }
+.whu-stage-nav-card { display:flex; align-items:stretch; gap:4px; border:1px solid #eee8f1; border-radius:11px; margin-bottom:8px; padding:4px; transition:.15s; }
+.whu-stage-nav-card.active { background:#f7f1fa; border-color:#cdb7d9; box-shadow:inset 3px 0 #6d2b8b; }
+.whu-stage-nav-card.dragging { opacity:.45; }
+.whu-stage-select { display:flex; align-items:center; gap:9px; border:0; background:transparent; text-align:left; min-width:0; flex:1; padding:7px 4px; }
+.whu-stage-order { width:28px; height:28px; display:grid; place-items:center; flex:none; background:#f2edf4; border-radius:8px; color:#755b82; font-size:var(--whu-text-caption); font-weight:800; }
+.whu-stage-nav-card.active .whu-stage-order { background:#6d2b8b; color:#fff; }
+.whu-stage-select-copy { display:block; min-width:0; }
+.whu-stage-select-copy strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#3c2a45; font-size:var(--whu-text-caption); }
+.whu-stage-select-copy small { display:block; color:#978b9d; font-size:var(--whu-text-caption); margin-top:3px; }
+.whu-stage-order-actions { display:flex; flex-direction:column; justify-content:center; gap:1px; }
+.whu-stage-order-actions button { border:0; background:transparent; color:#8d7c95; width:23px; height:20px; border-radius:5px; font-size:var(--whu-text-caption); line-height:1; }
+.whu-stage-order-actions button:hover:not(:disabled) { background:#eee4f3; color:#57256f; }
+.whu-stage-order-actions button:disabled { opacity:.25; }
+.whu-stage-order-actions button:first-child { cursor:grab; font-size:16px; }
+.whu-stage-empty { border:1px dashed #dfd3e5; border-radius:10px; padding:16px 10px; text-align:center; color:#978b9d; font-size:var(--whu-text-caption); }
+.whu-stage-create-form { margin-top:12px; padding:13px; border-radius:11px; background:#faf7fb; border:1px solid #eee5f2; }
+.whu-stage-create-form .form-label { font-size:var(--whu-text-caption); }
+.whu-stage-create-form .btn { font-size:var(--whu-text-caption); }
+.whu-stage-detail { min-width:0; }
+.whu-stage-detail-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; background:#fff; border:1px solid var(--whu-line); border-radius:15px; padding:18px 20px; margin-bottom:12px; }
+.whu-stage-detail-heading h2 { font-size:19px; font-weight:850; margin:4px 0; }
+.whu-stage-detail-heading p { color:#938699; font-size:var(--whu-text-caption); margin:0; }
+.whu-stage-detail-heading .btn { font-size:var(--whu-text-caption); }
+.whu-stage-section-tabs { display:flex; gap:4px; border-bottom:1px solid #e9e1ed; margin:0 0 12px; }
+.whu-stage-section-tabs button { border:0; background:transparent; color:#8d8193; font-size:var(--whu-text-caption); font-weight:700; padding:10px 13px; border-bottom:2px solid transparent; }
+.whu-stage-section-tabs button.active { color:#6d2b8b; border-bottom-color:#6d2b8b; }
+.whu-draw-panel { padding:18px; }
+.whu-draw-panel .whu-panel-heading h3 { font-size:15px; }
+.whu-draw-panel .whu-panel-heading p { font-size:var(--whu-text-caption); }
+.whu-stage-config-form { padding:20px; }
+.whu-stage-config-form .form-label { font-size:var(--whu-text-caption); }
+.whu-scoring-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.whu-scoring-field { min-width:0; }
+.whu-readonly-rule { min-height:38px; display:flex; align-items:center; border:1px solid #e9e2ed; border-radius:8px; padding:8px 11px; background:#faf8fb; color:#75687c; font-size:var(--whu-text-caption); }
+.whu-form-footer { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-top:18px; padding-top:15px; border-top:1px solid #eee8f1; }
+.whu-form-footer span { color:#978b9c; font-size:var(--whu-text-caption); }
+.whu-form-footer .btn { font-size:var(--whu-text-caption); }
+.whu-feature-notice { background:#faf7fb; border:1px solid #e8dced; border-left:4px solid #7b3d91; border-radius:12px; padding:16px 17px; color:#4d3c56; }
+.whu-feature-notice strong { display:block; font-size:var(--whu-text-label); margin-bottom:5px; }
+.whu-feature-notice p { color:#877a8d; font-size:var(--whu-text-caption); line-height:1.65; margin:0; }
+.whu-feature-notice a { display:inline-block; margin-top:10px; color:#6d2b8b; font-size:var(--whu-text-caption); font-weight:700; }
+.whu-stage-first-state { background:#fff; border:1px dashed #d9cedf; border-radius:15px; padding:55px 20px; text-align:center; }
+.whu-stage-first-state h3 { color:#382443; font-size:17px; font-weight:800; }
+.whu-stage-first-state p { color:#93879a; font-size:var(--whu-text-caption); margin:0 0 15px; }
+
+.whu-admin-main .table { font-size:var(--whu-text-caption); }
+.whu-admin-main .form-control,.whu-admin-main .form-select { font-size:var(--whu-text-caption); }
+.whu-admin-main .btn-primary { background:#6d2b8b !important; border-color:#6d2b8b !important; }
+.whu-admin-main .btn-primary:hover { background:#54206e !important; border-color:#54206e !important; }
+
+@media (max-width: 1100px) {
+  .whu-admin-layout { grid-template-columns:190px minmax(0,1fr); gap:18px; }
+  .whu-stage-layout { grid-template-columns:240px minmax(0,1fr); }
+  .whu-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .whu-admin-layout { display:block; margin-top:0; }
+  .whu-admin-sidebar { min-height:0; position:static; margin-bottom:18px; padding:13px; border-radius:13px; }
+  .whu-admin-brand { padding:0 4px 12px; }
+  .whu-admin-sidebar-bottom { display:none; }
+  .whu-admin-nav { display:flex; overflow-x:auto; }
+  .whu-admin-nav-label { display:none; }
+  .whu-admin-nav-item { white-space:nowrap; padding:9px 10px; font-size:var(--whu-text-caption); }
+  .whu-admin-topbar { margin-bottom:17px; }
+  .whu-admin-topbar h1 { font-size:20px; }
+  .whu-workspace-hero,.whu-stage-page-header { align-items:flex-start; flex-direction:column; }
+  .whu-tournament-grid { grid-template-columns:1fr; }
+  .whu-list-toolbar { align-items:flex-start; flex-direction:column; }
+  .whu-filters { width:100%; flex-wrap:wrap; }
+  .whu-filters .form-control { width:100%; }
+  .whu-filters .form-select { flex:1; width:auto; min-width:115px; }
+  .whu-stage-layout { grid-template-columns:1fr; }
+  .whu-stage-rail { order:0; }
+  .whu-stage-detail { order:1; }
+  .whu-scoring-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .whu-stage-header-actions { width:100%; }
+}
+@media (max-width: 480px) {
+  .whu-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .whu-stat-card { padding:12px; }
+  .whu-stat-card strong { font-size:23px; }
+  .whu-tournament-card { padding:14px; }
+  .whu-tournament-title { font-size:16px; }
+  .whu-tournament-card-actions { flex-wrap:wrap; }
+  .whu-stage-detail-heading { padding:14px; }
+  .whu-scoring-grid { grid-template-columns:1fr; }
+  .whu-form-footer { align-items:flex-start; flex-direction:column; }
+  .whu-event-tab { font-size:var(--whu-text-caption); }
+}

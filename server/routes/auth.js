@@ -6,16 +6,17 @@ const db = require('../db');
 const auth = require('../middleware/auth');
 const path = require('path');
 const fs = require('fs');
-const SECRET = 'school_tennis_secret_key';
+const SECRET = require('../utils/sessionSecret');
 
 router.post('/login', (req, res) => {
-  const { student_id, password } = req.body;
-  const user = db.prepare('SELECT * FROM users WHERE student_id = ?').get(student_id);
-  if (!user) return res.status(401).json({ error: '学号错误' });
+  const { username, password } = req.body;
+  if (typeof username !== 'string' || typeof password !== 'string') return res.status(400).json({ error: '请填写账号和密码' });
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username.trim());
+  if (!user) return res.status(401).json({ error: '账号或密码错误' });
   const valid = bcrypt.compareSync(password, user.password_hash);
-  if (!valid) return res.status(401).json({ error: '密码错误' });
+  if (!valid) return res.status(401).json({ error: '账号或密码错误' });
   const token = jwt.sign({ id: user.id, role: user.role }, SECRET, { expiresIn: '7d' });
-  res.json({ token, user: { id: user.id, name: user.name, student_id: user.student_id, role: user.role } });
+  res.json({ token, user: { id: user.id, name: user.name, username: user.username, role: user.role } });
 });
 
 router.get('/me', (req, res) => {
@@ -23,7 +24,7 @@ router.get('/me', (req, res) => {
   if (!token) return res.status(401).json({ error: '未登录' });
   try {
     const decoded = jwt.verify(token, SECRET);
-    const user = db.prepare('SELECT id, name, student_id, role FROM users WHERE id = ?').get(decoded.id);
+    const user = db.prepare('SELECT id, name, username, role FROM users WHERE id = ?').get(decoded.id);
     if (!user) return res.status(401).json({ error: '用户不存在' });
     res.json(user);
   } catch (err) {
@@ -61,24 +62,52 @@ router.put('/password', auth, (req, res) => {
   res.json({ success: true });
 });
 
+const validAccount = (name, username) =>
+  typeof name === 'string' && name.trim() && typeof username === 'string' && username.trim();
+const validPassword = password =>
+  typeof password === 'string' && password.trim() && Buffer.byteLength(password, 'utf8') <= 72;
+
 router.post('/users', auth, (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '仅管理员可操作' });
-  const { name, student_id, role, password } = req.body;
-  const hash = bcrypt.hashSync(password || student_id, 10);
+  const { name, username, role, password } = req.body;
+  if (!validAccount(name, username) || !validPassword(password) ||
+      !['admin', 'referee', 'venue_manager'].includes(role)) {
+    return res.status(400).json({ error: '请填写姓名、账号和密码并选择角色。密码最多 72 字节。' });
+  }
+  const hash = bcrypt.hashSync(password, 10);
   try {
-    db.prepare('INSERT INTO users (name, student_id, password_hash, role) VALUES (?,?,?,?)')
-      .run(name, student_id, hash, role);
+    db.prepare('INSERT INTO users (name, username, password_hash, role) VALUES (?,?,?,?)')
+      .run(name.trim(), username.trim(), hash, role);
     res.json({ success: true });
   } catch (err) {
-    if (err.message.includes('UNIQUE')) return res.status(400).json({ error: '学号已存在' });
+    if (err.message.includes('UNIQUE')) return res.status(400).json({ error: '账号已存在' });
     res.status(500).json({ error: err.message });
   }
 });
 
 router.get('/users', auth, (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '仅管理员' });
-  const users = db.prepare('SELECT id, name, student_id, role FROM users').all();
+  const users = db.prepare('SELECT id, name, username, role FROM users').all();
   res.json(users);
+});
+
+router.put('/users/:id', auth, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '仅管理员可操作' });
+  const { name, username, password } = req.body;
+  if (!validAccount(name, username) || (password !== undefined && !validPassword(password))) {
+    return res.status(400).json({ error: '请填写姓名和账号。新密码最多 72 字节。' });
+  }
+  const account = db.prepare('SELECT password_hash FROM users WHERE id=?').get(req.params.id);
+  if (!account) return res.status(404).json({ error: '账号不存在' });
+  try {
+    const hash = password === undefined ? account.password_hash : bcrypt.hashSync(password, 10);
+    db.prepare('UPDATE users SET name=?, username=?, password_hash=? WHERE id=?')
+      .run(name.trim(), username.trim(), hash, req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    if (err.message.includes('UNIQUE')) return res.status(400).json({ error: '账号已存在' });
+    res.status(500).json({ error: '保存账号失败' });
+  }
 });
 
 router.delete('/users/:id', auth, (req, res) => {

@@ -1,0 +1,65 @@
+.tennis-stat-career,.tennis-tournament-stats,.tennis-h2h { color:#392245; }
+.tennis-stat-career { margin:1rem 0 1.75rem; padding:1.1rem; border:1px solid #e9dfee; border-radius:14px; background:linear-gradient(125deg,#fbf7fd,#fff); }
+.tennis-stat-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
+.tennis-stat-heading h2,.tennis-stat-heading h3 { margin:.25rem 0 0; font-size:1.4rem; font-weight:750; }
+.tennis-stat-eyebrow { font-size:.75rem; font-weight:700; letter-spacing:.13em; color:#92749e; }
+.tennis-stat-controls { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+.tennis-stat-controls select { max-width:100%; }
+.tennis-stat-segments { display:flex; padding:3px; border-radius:8px; background:#eee5f3; }
+.tennis-stat-segments button { border:0; background:transparent; color:#795b86; padding:.4rem .85rem; border-radius:6px; font:inherit; }
+.tennis-stat-segments button[aria-pressed=true] { background:white; color:#642484; box-shadow:0 1px 4px #32134d12; font-weight:650; }
+.tennis-stat-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; margin-bottom:1.2rem; }
+.tennis-stat-card { min-width:0; padding:1rem; border:1px solid #eee5f3; border-radius:10px; background:white; display:flex; flex-direction:column; gap:.5rem; }
+.tennis-stat-card>span { color:#7c6a85; font-size:.875rem; }
+.tennis-stat-card>strong,.tennis-stat-card>button { font-size:clamp(1.5rem,3vw,2rem); font-weight:750; line-height:1.15; letter-spacing:-.03em; color:#49205e; }
+.tennis-stat-card>button { border:0; padding:0; background:transparent; text-align:left; text-decoration:underline; text-decoration-color:#dac9e3; text-underline-offset:5px; }
+.tennis-stat-form { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+.tennis-stat-form>span:first-child { margin-right:.5rem; font-size:.875rem; color:#7c6a85; }
+.tennis-form-badge { border:1px solid transparent; border-radius:6px; width:2rem; height:2rem; font-weight:750; font-size:.875rem; }
+.tennis-form-badge.is-win { background:#e7f3ec; color:#2c6e48; }
+.tennis-form-badge.is-loss { background:#f1eaf4; color:#82618e; }
+.tennis-form-badge[aria-pressed=true] { border-color:currentColor; }
+.tennis-stat-muted,.tennis-stat-footnote { color:#7d6d85; font-size:.875rem; }
+.tennis-stat-footnote { margin:.85rem 0 0; line-height:1.65; }
+.tennis-stat-score { display:inline-flex; gap:.5rem; margin-left:.75rem; color:#49205e; }
+.tennis-stat-record { padding:.85rem 0; border-top:1px solid #eee4f2; margin-top:.65rem; }
+.tennis-stat-record>div { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; }
+.tennis-stat-record a { display:block; font-size:.875rem; color:#7c6688; margin-top:.25rem; text-decoration:none; }
+.tennis-stat-record a:hover { text-decoration:underline; }
+.tennis-stat-record strong { font-size:.9375rem; }
+.tennis-stat-titles { margin-top:1rem; }
+.tennis-stat-titles>div { display:flex; flex-wrap:wrap; justify-content:space-between; padding:.6rem 0; gap:.5rem; }
+.tennis-stat-titles a { color:#683780; }
+.tennis-h2h { padding:1rem; border-radius:12px; background:#faf7fc; margin:1rem 0; }
+.tennis-h2h-board { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.75rem; text-align:center; align-items:center; }
+.tennis-h2h-board>div { min-width:0; display:flex; flex-direction:column; gap:.35rem; }
+.tennis-h2h-board>div>span { font-size:.875rem; overflow-wrap:anywhere; }
+.tennis-h2h-board strong { font-size:1.75rem; color:#622480; }
+.tennis-h2h-board small { font-size:.875rem; font-weight:500; color:#8b7794; }
+.tennis-h2h-board h3 { font-size:1rem; font-weight:700; margin:0; }
+.tennis-h2h details summary { color:#744586; font-size:.875rem; cursor:pointer; }
+.tennis-stat-panel { padding:1.25rem; border:1px solid #e9dfed; border-radius:12px; background:#fff; margin-top:1rem; min-width:0; }
+.tennis-stat-panel h3 { font-size:1.1rem; font-weight:700; margin:0 0 .85rem; }
+.tennis-stat-detail-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:1rem; }
+.tennis-medals { padding:.9rem 0; }
+.tennis-medals+.tennis-medals { border-top:1px solid #eee4f2; }
+.tennis-medals>strong { color:#83658e; font-size:.875rem; }
+.tennis-medals>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; margin-top:.75rem; }
+.tennis-medals>div>div { display:flex; flex-direction:column; gap:.4rem; min-width:0; overflow-wrap:anywhere; }
+.tennis-medals span { font-size:.8125rem; color:#9a7c60; }
+.tennis-college-row { margin:.85rem 0; }
+.tennis-college-row>div:first-child { display:flex; justify-content:space-between; gap:1rem; font-size:.9375rem; }
+.tennis-college-row strong { white-space:nowrap; font-weight:500; color:#8a7196; }
+.tennis-college-track { height:7px; border-radius:4px; background:#f3edf6; margin-top:.4rem; overflow:hidden; }
+.tennis-college-track>span { display:block; height:100%; background:#aa7cbc; border-radius:4px; }
+.tennis-stat-facts { margin:0; }
+.tennis-stat-facts>div { display:flex; justify-content:space-between; gap:1rem; padding:.8rem 0; border-bottom:1px solid #f1eaf4; }
+.tennis-stat-facts dt { color:#7c6b86; font-size:.9375rem; font-weight:400; }
+.tennis-stat-facts dd { margin:0; font-size:1.15rem; font-weight:650; }
+.tennis-stat-retry { border:0; background:transparent; color:#76418c; font:inherit; font-size:.875rem; padding:.4rem 0; }
+.tennis-stat-empty { padding:2rem 0; color:#7d6d85; }
+:is(.tennis-stat-career,.tennis-h2h,.tennis-tournament-stats) button:focus-visible { outline:2px solid #7b1fa2; outline-offset:3px; }
+@media(max-width:650px) { .tennis-stat-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } .tennis-stat-detail-grid { grid-template-columns:1fr; gap:0; } .tennis-medals>div { grid-template-columns:1fr; } }
+
+.tennis-event-views { width:fit-content; max-width:100%; overflow-x:auto; }
+.tennis-event-views button { white-space:nowrap; flex:1 0 auto; }

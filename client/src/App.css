@@ -22,35 +22,48 @@
 body {
   background-color: var(--bg);
   color: var(--text-body);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.875rem;
+  font-family: var(--whu-font-ui);
+  font-size: var(--whu-text-body);
   line-height: 1.5;
 }
 
 /* ========== 导航栏 ========== */
-.navbar-custom {
-  background-color: var(--surface) !important;
-  box-shadow: var(--shadow-sm);
-  height: 56px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+/* Keep the existing brand font and color. */
+.navbar-custom.navbar {
+  background:rgba(255,255,255,.88) !important;
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(64,36,80,.09);
+  box-shadow:none; min-height:52px; height:auto; padding:0;
+  position:sticky; top:0; z-index:1030;
 }
-
-.navbar-custom .navbar-brand {
-  color: var(--primary) !important;
-  font-weight: 700;
-}
-
-.navbar-custom .nav-link {
-  color: var(--text-body) !important;
-  transition: color 0.2s;
-}
-
-.navbar-custom .nav-link:hover,
-.navbar-custom .nav-link.active {
-  color: var(--primary) !important;
-  font-weight: 500;
+.navbar-custom .navbar-brand { color:var(--primary) !important; font-weight:700; margin-right:0; }
+.navbar-custom .whu-nav-layout { min-height:52px; column-gap:1.5rem; }
+.navbar-custom .whu-nav-account { order:3; margin-left:auto; }
+.navbar-custom .whu-nav-collapse { order:2; flex-grow:1; }
+.navbar-custom .whu-nav-links { justify-content:center; gap:2rem; }
+.navbar-custom .nav-link { position:relative; padding:15px 0; font-size:1rem; font-weight:500; color:var(--text-body) !important; transition:color .18s; }
+.navbar-custom .nav-link:hover,.navbar-custom .nav-link.active { color:var(--primary) !important; }
+.navbar-custom .nav-link.active::after { content:''; position:absolute; bottom:0; height:2px; left:15%; right:15%; background:var(--primary); border-radius:2px; }
+.navbar-custom .whu-account-toggle.btn { display:flex; align-items:center; gap:.55rem; padding:.45rem .2rem; color:#493952; text-decoration:none; font-size:1rem; font-weight:500; border:0; background:transparent; box-shadow:none; }
+.navbar-custom .whu-account-toggle.btn:hover { color:var(--primary); background:transparent; transform:none; box-shadow:none; }
+.whu-account-name { max-width:12rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.navbar-custom .whu-account-menu { min-width:12rem; margin-top:.6rem; padding:.5rem; border:1px solid #e8dced; border-radius:12px; box-shadow:0 12px 32px #32134d18; }
+.whu-account-menu .dropdown-header { color:#796584; font-size:.875rem; white-space:normal; }
+.whu-account-menu .dropdown-item { border-radius:6px; font-size:1rem; padding:.55rem .75rem; }
+.whu-account-menu .dropdown-item:hover,.whu-account-menu .dropdown-item:focus { background:#f4edf8; color:#622480; }
+.navbar-custom .whu-staff-login { color:#574660; font-size:.9375rem; text-decoration:none; white-space:nowrap; }
+.navbar-custom .whu-staff-login:hover { color:var(--primary); }
+.navbar-custom :is(a,button):focus-visible { outline:2px solid var(--primary); outline-offset:4px; border-radius:4px; }
+@media(max-width:767.98px) {
+  .navbar-custom .whu-nav-layout { gap:.65rem; }
+  .navbar-custom .navbar-brand { font-size:1.1rem; }
+  .navbar-custom .whu-nav-account { order:2; }
+  .navbar-custom .navbar-toggler { order:3; border:0; padding:.3rem; box-shadow:none; }
+  .navbar-custom .whu-nav-collapse { order:4; flex-basis:100%; }
+  .navbar-custom .whu-nav-links { gap:0; padding:.3rem 0 .8rem; }
+  .navbar-custom .nav-link { padding:.8rem .35rem; }
+  .navbar-custom .nav-link.active::after { left:.35rem; right:auto; width:1.5rem; }
+  .whu-account-name { max-width:6rem; }
 }
 
 /* ========== 按钮 ========== */
@@ -137,7 +150,7 @@ body {
   border-bottom: 2px solid var(--border);
   font-weight: 600;
   color: var(--text-title);
-  font-size: 0.75rem;
+  font-size: var(--whu-text-caption);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.75rem;
@@ -162,7 +175,7 @@ body {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--whu-text-body);
 }
 
 .form-control:focus {
@@ -173,7 +186,7 @@ body {
 .form-label {
   font-weight: 500;
   color: var(--text-title);
-  font-size: 0.85rem;
+  font-size: var(--whu-text-label);
 }
 
 /* ========== 复选框/开关 ========== */
@@ -187,7 +200,7 @@ body {
   font-weight: 500;
   border-radius: 8px;
   padding: 0.35em 0.65em;
-  font-size: 0.75rem;
+  font-size: var(--whu-text-caption);
 }
 
 .badge.bg-primary { background-color: var(--primary) !important; }
@@ -202,7 +215,7 @@ body {
   border: none !important;
   font-weight: 500;
   padding: 0.75rem 1rem;
-  font-size: 0.9rem;
+  font-size: var(--whu-text-body);
   border-bottom: 2px solid transparent !important;
   margin-bottom: -1px;
 }
@@ -250,23 +263,70 @@ body {
   }
   .btn {
     padding: 0.5rem 1rem;
-    font-size: 0.875rem;
+    font-size: var(--whu-text-body);
   }
 }
 
 @media (max-width: 576px) {
   .navbar-custom .btn {
     padding: 0.25rem 0.5rem;
-    font-size: 0.75rem;
+    font-size: var(--whu-text-caption);
   }
   .navbar-custom .me-3 {
     margin-right: 0.5rem !important;
   }
   .navbar-custom .nav-link {
     padding: 0.5rem 0.75rem;
-    font-size: 0.85rem;
+    font-size: var(--whu-text-label);
   }
   .navbar-brand {
     font-size: 1rem;
   }
 }
+
+/* WHU Tennis 2.0 home */
+.whu-home { max-width: 1180px; margin: 0 auto; padding-bottom: 2rem; }
+.whu-hero {
+  color: #fff; padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 22px; overflow: hidden;
+  background: radial-gradient(circle at 88% 12%, rgba(190,130,230,.28), transparent 34%),
+              linear-gradient(125deg, #32134D 0%, #4A1D6E 58%, #6B3290 100%);
+  box-shadow: 0 16px 38px rgba(74,29,110,.18);
+}
+.whu-hero-kicker, .whu-eyebrow { letter-spacing: .12em; font-size: var(--whu-text-caption); font-weight: 800; color: #9A65B9; }
+.whu-hero-kicker { color: #DCC7EA; margin-bottom: 1.2rem; }
+.whu-hero h1 { color: #fff; font-weight: 800; letter-spacing: -.035em; font-size: clamp(1.8rem, 4vw, 3rem); margin: 0 0 .55rem; }
+.whu-hero p { color: #E9DDF0; margin: 0; }
+.whu-hero-stats { display: flex; gap: 1.5rem; justify-content: flex-end; }
+.whu-hero-stats div { display: flex; flex-direction: column; }
+.whu-hero-stats strong { font-size: 1.55rem; color: #fff; line-height: 1.2; }
+.whu-hero-stats span { color: #DCC7EA; font-size: var(--whu-text-caption); }
+.whu-entry-card {
+  display: flex; align-items: center; gap: 1rem; padding: 1.2rem;
+  border: 1px solid #E8D8F1; border-radius: 16px; background: linear-gradient(135deg,#fff,#FAF5FF);
+  color: #32134D; transition: .2s ease; min-height: 112px;
+}
+.whu-entry-card:hover { transform: translateY(-2px); border-color: #B78ACD; box-shadow: 0 10px 24px rgba(74,29,110,.10); }
+.whu-entry-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #F0E2F8; font-size: 1.55rem; }
+.whu-entry-card strong, .whu-entry-card small { display: block; }
+.whu-entry-card strong { font-size: 1.08rem; margin-bottom: .2rem; }
+.whu-entry-card small { color: #80658F; font-size: var(--whu-text-caption); }
+.whu-entry-arrow { color: #7B1FA2; font-size: 1.3rem; }
+.whu-tournament-card {
+  border: 1px solid #E9DDF0; border-radius: 16px; background: #fff;
+  padding: 1.15rem; box-shadow: 0 2px 10px rgba(30,15,40,.035);
+  transition: .2s ease; color: #2F2635;
+}
+.whu-tournament-card:hover { transform: translateY(-3px); border-color: #C69BD9; box-shadow: 0 12px 26px rgba(74,29,110,.10); }
+.whu-event-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #F3E8FF; font-size: 1.35rem; }
+.whu-tournament-card .whu-eyebrow { font-size: var(--whu-text-caption); }
+.whu-card-footer { display: flex; justify-content: space-between; color: #7B1FA2; font-size: var(--whu-text-label); font-weight: 700; border-top: 1px solid #F0EAF3; padding-top: .8rem; }
+.whu-filter { min-width: 128px; border-color: #E4D8EA; }
+.whu-search { max-width: 420px; }
+.whu-empty { padding: 2.5rem 1rem; border: 1px dashed #DCC7EA; border-radius: 16px; text-align: center; color: #80658F; background: #FCFAFD; }
+@media (max-width: 767px) {
+  .whu-hero-stats { justify-content: flex-start; margin-top: 1rem; }
+  .whu-filter { flex: 1; min-width: 110px; }
+}
+
+.whu-event-tabs { display:flex; gap:.5rem; flex-wrap:wrap; padding:.35rem; background:#F7F1FA; border-radius:12px; }

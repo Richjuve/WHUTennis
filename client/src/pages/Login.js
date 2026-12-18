@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -24,10 +24,7 @@ export default function Login() {
     }
   };
 
-  if (user) {
-    navigate('/admin');
-    return null;
-  }
+  if (user) return <Navigate replace to="/admin" />;
 
   return (
     <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '70vh' }}>
@@ -45,10 +42,11 @@ export default function Login() {
 
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
-              <label className="form-label small fw-bold text-muted">学号</label>
+              <label className="form-label small fw-bold text-muted">账号</label>
               <input
                 className="form-control"
-                placeholder="请输入学号"
+                placeholder="请输入账号"
+                autoComplete="username"
                 value={sid}
                 onChange={e => setSid(e.target.value)}
                 required

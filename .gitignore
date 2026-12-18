@@ -3,3 +3,11 @@ server/uploads/
 client/build/
 .env
 .DS_Store
+
+.env.*
+*.db
+*.db-*
+*.bak
+*.webarchive
+server/backups/
+*.session-key

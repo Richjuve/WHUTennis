@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const SECRET = 'school_tennis_secret_key';
+const SECRET = require('../utils/sessionSecret');
 
 function auth(req, res, next) {
   const token = req.headers.authorization?.split(' ')[1];
@@ -7,7 +7,7 @@ function auth(req, res, next) {
   try {
     const decoded = jwt.verify(token, SECRET);
     req.user = decoded;
-    next();
+    require('./requestContext').run({userId:decoded.id}, next);
   } catch (err) {
     res.status(401).json({ error: '登录过期' });
   }

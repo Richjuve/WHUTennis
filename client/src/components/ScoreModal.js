@@ -1,21 +1,38 @@
+import {seededName} from './playerLabel';
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Form, Row, Col } from 'react-bootstrap';
+import { Modal, Button, Form } from 'react-bootstrap';
 import axios from 'axios';
+import MatchDetails from './MatchDetails';
+import {checkScore} from './scoreEntryRules';
+import './ScoreModal.css';
 
-export default function ScoreModal({ match, tournamentConfig, show, onHide, onSaved, user }) {
-  const bestOfSets = tournamentConfig?.bestOfSets || 3;
+export default function ScoreModal({ match, tournamentConfig, show, onHide, onSaved, user, saveResult, readOnly = false, allowClear = true, startEditing = false, internal = false }) {
+  const scoringConfig = (() => {
+    try {
+      if (match?.scoring_config_snapshot) return JSON.parse(match.scoring_config_snapshot);
+      if (match?.effective_scoring_config) return match.effective_scoring_config;
+      return tournamentConfig || {};
+    } catch (e) { return tournamentConfig || {}; }
+  })();
+  const isMatchTiebreak = scoringConfig.format === 'match_tiebreak';
+  const bestOfSets = isMatchTiebreak ? 1 : (scoringConfig.bestOfSets || tournamentConfig?.bestOfSets || 3);
   const [sets, setSets] = useState(Array.from({ length: bestOfSets }, () => ['', '']));
   const [walkover, setWalkover] = useState(false);
   const [walkoverType, setWalkoverType] = useState('wo');
-  const [winnerWalkover, setWinnerWalkover] = useState(1);
+  const [winnerWalkover, setWinnerWalkover] = useState(null);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const [info,setInfo]=useState(null);
   const [court, setCourt] = useState('');
   const [referee, setReferee] = useState('');
   const [notes, setNotes] = useState('');
   const [editing, setEditing] = useState(false);
   const [hasExistingScore, setHasExistingScore] = useState(false);
+  const [detailMatchId,setDetailMatchId] = useState(match?.id);
 
   useEffect(() => {
     if (show && match) {
+      setDetailMatchId(match.id);setError('');setWinnerWalkover(null);
       const emptySets = Array.from({ length: bestOfSets }, () => ['', '']);
       let validScore = false;
 
@@ -27,20 +44,24 @@ export default function ScoreModal({ match, tournamentConfig, show, onHide, onSa
             // W/O 或 RET
             setWalkover(true);
             setWalkoverType(detail.walkoverType || 'wo');
-            setWinnerWalkover(detail.winnerWalkover || 1);
+            setWinnerWalkover(detail.winnerWalkover || null);
             if (detail.walkoverType === 'ret' && detail.sets && detail.sets.length > 0) {
               const loadedSets = emptySets.map((_, i) =>
-                detail.sets[i] ? [detail.sets[i][0] || '', detail.sets[i][1] || ''] : ['', '']
+                detail.sets[i] ? [detail.sets[i][0] ?? '', detail.sets[i][1] ?? ''] : ['', '']
               );
               setSets(loadedSets);
             } else {
               setSets(emptySets);
             }
             validScore = true;
+          } else if (detail.format === 'match_tiebreak' && detail.score) {
+            setSets([[String(detail.score[0] ?? ''), String(detail.score[1] ?? '')]]);
+            setWalkover(false);
+            validScore = true;
           } else if (detail.sets && detail.sets.length > 0) {
             // 正常比赛有比分
             const loadedSets = emptySets.map((_, i) =>
-              detail.sets[i] ? [detail.sets[i][0] || '', detail.sets[i][1] || ''] : ['', '']
+              detail.sets[i] ? [detail.sets[i][0] ?? '', detail.sets[i][1] ?? ''] : ['', '']
             );
             setSets(loadedSets);
             setWalkover(false);
@@ -67,306 +88,151 @@ export default function ScoreModal({ match, tournamentConfig, show, onHide, onSa
       setNotes(match.notes || '');
       setHasExistingScore(validScore);
       // ✅ 关键修复：没有有效比分时，直接进入编辑模式
-      setEditing(!validScore);
+      setEditing(!readOnly && (startEditing || !validScore));
     }
-  }, [show, match, bestOfSets]);
+  }, [show, match, bestOfSets, readOnly, startEditing]);
+
+  useEffect(()=>{
+    if(!show||!match)return;
+    const controller=new AbortController();setInfo(null);
+    axios.get(`/api/matches/${match.id}/detail`,{signal:controller.signal,params:internal?{internal:1}:undefined,headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+      .then(({data})=>setInfo(data)).catch(()=>{});
+    return ()=>controller.abort();
+  },[show,match?.id,internal]);
 
   const handleSetChange = (setIndex, playerIdx, value) => {
-    const newSets = [...sets];
-    newSets[setIndex][playerIdx] = value;
+    const newSets = sets.map(pair=>pair.slice());
+    newSets[setIndex][playerIdx] = value;setError('');
     setSets(newSets);
   };
 
   const submit = async () => {
-    // ✅ 关键修复：正常比赛必须至少录入一盘
-    if (!walkover) {
-      const validSets = sets.filter(s => s[0] !== '' || s[1] !== '');
-      if (validSets.length === 0) {
-        alert('请至少录入一盘比分');
-        return;
-      }
-    }
-
+    if(saving)return;
+    setError('');
+    const checked=walkover&&walkoverType==='wo'?checkScore([],scoringConfig,true,winnerWalkover):checkScore(sets,{...scoringConfig,bestOfSets,team:match.match_type==='team'},walkover,winnerWalkover);
+    if(checked.error){setError(checked.error);return;}
     let scoreDetail;
     if (walkover) {
-      const setsData = sets.filter(s => s[0] !== '' || s[1] !== '');
+      const setsData = walkoverType==='ret'?sets.filter(s => s[0] !== '' || s[1] !== ''):[];
       scoreDetail = JSON.stringify({
         walkover: true,
         winnerWalkover,
         walkoverType,
         sets: setsData.length > 0 ? setsData : undefined
       });
+    } else if (isMatchTiebreak) {
+      scoreDetail = JSON.stringify({
+        format: 'match_tiebreak',
+        score: [sets[0][0], sets[0][1]],
+        target: scoringConfig.target || 10,
+        winBy: scoringConfig.winBy || 2
+      });
     } else {
       scoreDetail = JSON.stringify({ sets: sets.filter(s => s[0] !== '' || s[1] !== '') });
     }
 
+    setSaving(true);
     try {
-      await axios.put(`/api/matches/${match.id}`, {
+      const payload = {
         score_detail: scoreDetail,
         court: court || null,
         referee_name: referee || null,
         notes: notes || null,
         status: 'finished',
         walkover_type: walkover ? walkoverType : null
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      };
+      if (saveResult) {
+        const response=await saveResult(payload);
+        if (response?.data?.qualificationReset) {
+          alert('比分已更正。小组排名发生变化，原淘汰签表已撤回，请到「对阵与签表」重新确认小组出线。');
+        }
+      } else await axios.put(`/api/matches/${match.id}`, payload, {headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}});
       onSaved();
     } catch (err) {
-      alert(err.response?.data?.error || '保存失败');
-    }
+      setError(err.response?.data?.error || '保存失败，输入已保留，请重试。');
+    } finally {setSaving(false);}
   };
 
   const clearScore = async () => {
+    if(saving)return;
     if (!window.confirm('确定清空该场比赛的所有比分和录入信息吗？此操作不可恢复。')) return;
+    setSaving(true);
     try {
-      await axios.put(`/api/matches/${match.id}`, {
+      const payload = {
         score_detail: null,
         court: null,
         referee_name: null,
         notes: null,
         status: 'scheduled',
         walkover_type: null
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      };
+      if (saveResult) await saveResult(payload);
+      else await axios.put(`/api/matches/${match.id}`,payload,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}});
       onSaved();
     } catch (err) {
-      alert(err.response?.data?.error || '清空失败');
-    }
+      setError(err.response?.data?.error || '清空失败');
+    } finally {setSaving(false);}
   };
 
-  const formatSetsDisplay = () => {
-    const isPlayer1Winner = match.winner_id === match.player1_id;
-    if (walkover) {
-      if (walkoverType === 'ret') {
-        const setsStr = sets
-          .filter(s => s[0] !== '' || s[1] !== '')
-          .map(s => {
-            let g1 = s[0] !== '' ? s[0] : '0';
-            let g2 = s[1] !== '' ? s[1] : '0';
-            if (!isPlayer1Winner) [g1, g2] = [g2, g1];
-            return g1 + '-' + g2;
-          })
-          .join(', ');
-        return (setsStr || '0-0') + ' (RET.)';
-      }
-      return 'W/O';
-    }
-    return sets
-      .filter(s => s[0] !== '' || s[1] !== '')
-      .map(s => {
-        let g1 = s[0] !== '' ? s[0] : '0';
-        let g2 = s[1] !== '' ? s[1] : '0';
-        if (!isPlayer1Winner) [g1, g2] = [g2, g1];
-        return g1 + '-' + g2;
-      })
-      .join(', ') || '未录入';
-  };
+  const mode=!walkover?'normal':walkoverType;
+  const names=[1,2].map(i=>seededName(match[`player${i}_name`],match[`player${i}_seed`],match[`player${i}_original_seed`]));
+  const hasInput=sets.some(p=>p.some(v=>String(v)!==''));
+  const checked=mode==='wo'?checkScore([],scoringConfig,true,winnerWalkover):checkScore(sets,{...scoringConfig,bestOfSets,team:match.match_type==='team'},walkover,winnerWalkover);
 
   return (
     <Modal
       show={show}
-      onHide={onHide}
-      size="md"
+      onHide={saving?undefined:onHide}
+      size="lg"
+      dialogClassName="score-entry-dialog"
       centered
-      contentClassName="border-0 shadow-lg rounded-4"
+      contentClassName={editing?"score-entry-modal is-editing":"score-entry-modal"}
     >
-      <Modal.Header closeButton className="border-0 pb-0">
+      <Modal.Header closeButton={!saving} className="border-0 pb-0">
         <Modal.Title className="fw-bold" style={{ color: '#7B1FA2' }}>
-          {editing ? '✍️ 编辑比分' : '📋 比赛详情'}
+          {editing ? hasExistingScore?'更正比赛结果':'录入比赛结果' : '比赛详情'}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="pt-2">
         {!editing ? (
-          <div className="p-3 bg-light rounded-3">
-            <div className="mb-3 text-center">
-              <div className="d-flex justify-content-center align-items-center gap-3">
-                <span className={match.winner_id === match.player1_id ? 'fw-bold' : ''}
-                  style={{
-                    color: match.winner_id === match.player1_id ? '#7B1FA2' : '#333',
-                    fontSize: '1.1rem'
-                  }}>
-                  {match.player1_name}{match.player1_seed ? `[${match.player1_seed}]` : ''}
-                </span>
-                <span className="badge bg-light text-dark px-3 py-2 rounded-pill">VS</span>
-                <span className={match.winner_id === match.player2_id ? 'fw-bold' : ''}
-                  style={{
-                    color: match.winner_id === match.player2_id ? '#7B1FA2' : '#333',
-                    fontSize: '1.1rem'
-                  }}>
-                  {match.player2_name}{match.player2_seed ? `[${match.player2_seed}]` : ''}
-                </span>
-              </div>
-            </div>
-
-            <div className="text-center mb-3">
-              <div className="d-inline-block bg-white rounded-3 px-4 py-2 shadow-sm">
-                <span className="fw-bold fs-5" style={{ color: '#7B1FA2' }}>
-                  {hasExistingScore ? formatSetsDisplay() : '未录入'}
-                </span>
-              </div>
-            </div>
-
-            {(court || referee || notes) && (
-              <div className="d-flex justify-content-center gap-3 text-muted small">
-                {court && <span>📍 {court}</span>}
-                {referee && <span>👨‍⚖️ {referee}</span>}
-                {notes && <span>📝 {notes}</span>}
-              </div>
-            )}
-          </div>
+          <MatchDetails match={match} matchId={detailMatchId ?? match.id} onNavigate={setDetailMatchId}
+            scoringConfig={scoringConfig} internal={internal} notes={notes} />
         ) : (
           <>
-            <div className="text-center mb-3">
-              <span className="fw-bold fs-5">{match.player1_name}{match.player1_seed ? `[${match.player1_seed}]` : ''}</span>
-              <span className="mx-2 text-muted">VS</span>
-              <span className="fw-bold fs-5">{match.player2_name}{match.player2_seed ? `[${match.player2_seed}]` : ''}</span>
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label small fw-bold text-muted mb-2">比赛类型</label>
-              <div className="d-flex gap-3">
-                <label
-                  className="flex-fill text-center py-3 rounded-4 border fw-bold fs-6"
-                  style={{
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    borderColor: !walkover ? '#7B1FA2' : '#dee2e6',
-                    backgroundColor: !walkover ? 'rgba(123, 31, 162, 0.1)' : '#fff',
-                    color: !walkover ? '#7B1FA2' : '#333'
-                  }}
-                  onClick={() => setWalkover(false)}
-                >
-                  <input type="radio" name="walkoverType" checked={!walkover} onChange={() => {}} style={{ display: 'none' }} />
-                  正常比赛
-                </label>
-                <label
-                  className="flex-fill text-center py-3 rounded-4 border fw-bold fs-6"
-                  style={{
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    borderColor: walkover && walkoverType === 'wo' ? '#7B1FA2' : '#dee2e6',
-                    backgroundColor: walkover && walkoverType === 'wo' ? 'rgba(123, 31, 162, 0.1)' : '#fff',
-                    color: walkover && walkoverType === 'wo' ? '#7B1FA2' : '#333'
-                  }}
-                  onClick={() => { setWalkover(true); setWalkoverType('wo'); }}
-                >
-                  <input type="radio" name="walkoverType" checked={walkover && walkoverType === 'wo'} onChange={() => {}} style={{ display: 'none' }} />
-                  W/O
-                </label>
-                <label
-                  className="flex-fill text-center py-3 rounded-4 border fw-bold fs-6"
-                  style={{
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    borderColor: walkover && walkoverType === 'ret' ? '#E57373' : '#dee2e6',
-                    backgroundColor: walkover && walkoverType === 'ret' ? 'rgba(229, 115, 115, 0.1)' : '#fff',
-                    color: walkover && walkoverType === 'ret' ? '#E57373' : '#333'
-                  }}
-                  onClick={() => { setWalkover(true); setWalkoverType('ret'); }}
-                >
-                  <input type="radio" name="walkoverType" checked={walkover && walkoverType === 'ret'} onChange={() => {}} style={{ display: 'none' }} />
-                  RET.
-                </label>
+            <div className="score-entry-context">{[match.match_number&&`#${match.match_number}`,info?.event||match.event,info?.group_name||info?.round_name||match.stage].filter(Boolean).join(' · ')}</div>
+            <div className="score-entry-rule">{isMatchTiebreak?`Tie-Break · 先到 ${scoringConfig.target||10} 分`: `${bestOfSets===1?'一盘制':bestOfSets===3?'三盘两胜':'五盘三胜'} · 每盘 ${scoringConfig.gamesPerSet||6} 局`}</div>
+            <fieldset disabled={saving} className="score-entry-fieldset">
+              <legend>结束方式</legend>
+              <div className="score-entry-modes" role="group" aria-label="结束方式">{[['normal','正常完赛'],['wo','弃权 W/O'],['ret','退赛 RET']].map(([value,label])=><button type="button" key={value} aria-pressed={mode===value} onClick={()=>{setWalkover(value!=='normal');if(value!=='normal')setWalkoverType(value);setError('');}}>{label}</button>)}</div>
+              <div className="score-entry-workspace">
+                <div className="score-entry-party">
+                  {walkover?<><span className="score-entry-label">选择{walkoverType==='wo'?'弃权方':'退赛方'}</span><div className="score-entry-parties">{names.map((name,i)=><button type="button" key={i} aria-pressed={winnerWalkover===2-i} onClick={()=>{setWinnerWalkover(2-i);setError('');}}><strong>{name}</strong><small>{winnerWalkover===2-i?(walkoverType==='wo'?'弃权':'退赛'):'选择此方'}</small></button>)}</div></>:<p>按双方姓名逐盘填写比分，系统自动判断胜者。</p>}
+                </div>
+                {mode==='wo'?<div className="score-entry-wo"><span>W/O</span><strong>本场无需录入比分</strong><p>选择弃权方后，对方将获胜。已输入的比分草稿保留，但不会随 W/O 提交。</p></div>:<div className="score-entry-board"><table aria-label="录入比分"><thead><tr><th>参赛选手</th>{sets.map((_,i)=><th key={i}>{isMatchTiebreak?'Tie-Break':scoringConfig.decidingSet?.mode==='super_tiebreak'&&i===bestOfSets-1?'决胜抢十':`第 ${i+1} 盘`}</th>)}</tr></thead><tbody>{names.map((name,player)=><tr key={player}><th scope="row"><strong>{name}</strong>{(info||match)[`player${player+1}_college`]&&<small>{(info||match)[`player${player+1}_college`]}</small>}</th>{sets.map((pair,i)=><td key={i}><input aria-label={`${name} 第 ${i+1} 盘比分`} inputMode="numeric" type="text" maxLength={8} className="whu-set-score" value={pair[player]} placeholder="—" onChange={e=>handleSetChange(i,player,e.target.value.trim())}/></td>)}</tr>)}</tbody></table><p className="score-entry-hint">{mode==='ret'?'保留退赛时的实际比分，允许未完成盘；尚无比分可留空。':'抢七小分可按 7(5) 格式填写；未进行的盘留空。'}</p></div>}
               </div>
-            </div>
-
-            {walkover && (
-              <div className="mb-3">
-                <Form.Select
-                  value={winnerWalkover}
-                  onChange={e => setWinnerWalkover(parseInt(e.target.value))}
-                  className="rounded-3"
-                >
-                  <option value={1}>{match.player1_name} 胜</option>
-                  <option value={2}>{match.player2_name} 胜</option>
-                </Form.Select>
-              </div>
-            )}
-
-            {(!walkover || walkoverType === 'ret') && (
-              <div className="bg-white rounded-3 p-3 mb-3 border">
-                <label className="form-label small fw-bold text-muted mb-2">盘分</label>
-                {sets.map((set, i) => (
-                  <Row key={i} className="mb-2 align-items-center">
-                    <Col xs={2}>
-                      <span className="small text-muted">第{i + 1}盘</span>
-                    </Col>
-                    <Col xs={5}>
-                      <Form.Control
-                        type="text"
-                        placeholder={match.player1_name}
-                        value={set[0]}
-                        onChange={e => handleSetChange(i, 0, e.target.value)}
-                        className="rounded-3"
-                      />
-                    </Col>
-                    <Col xs={5}>
-                      <Form.Control
-                        type="text"
-                        placeholder={match.player2_name}
-                        value={set[1]}
-                        onChange={e => handleSetChange(i, 1, e.target.value)}
-                        className="rounded-3"
-                      />
-                    </Col>
-                  </Row>
-                ))}
-              </div>
-            )}
-
-            <Row className="g-2 mb-2">
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label className="small text-muted">📍 场地</Form.Label>
-                  <Form.Control
-                    value={court}
-                    onChange={e => setCourt(e.target.value)}
-                    placeholder="如 1号场"
-                    className="rounded-3"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label className="small text-muted">👨‍⚖️ 裁判员</Form.Label>
-                  <Form.Control
-                    value={referee}
-                    onChange={e => setReferee(e.target.value)}
-                    placeholder="裁判姓名"
-                    className="rounded-3"
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-
-            <Form.Group className="mb-2">
-              <Form.Label className="small text-muted">📝 备注</Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={4}
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                placeholder="备注信息（如因雨暂停、场地变更等）"
-                className="rounded-3"
-                style={{ resize: 'vertical' }}
-              />
-            </Form.Group>
+              <div className={`score-entry-preview ${checked.side?'is-ready':''}`} aria-live="polite">{checked.side?<><strong>{names[checked.side-1]} {mode==='wo'?'获胜 W/O':'获胜'}</strong><span>{mode==='ret'?`${names[2-checked.side]} RET. · `:''}{mode!=='wo'&&sets.filter(p=>p.some(v=>String(v)!=='')).map(p=>p.join('–')).join('，')}</span></>:<span>{walkover?'请先选择弃权方或退赛方':'填写完整比分后显示赛果预览'}</span>}</div>
+              {error&&<p role="alert" className="score-entry-error">{error}</p>}
+              {!error&&hasInput&&checked.error&&<p className="score-entry-validation">{checked.error}</p>}
+              <details className="score-entry-info"><summary>比赛信息 · 场地、裁判与备注</summary><div className="score-entry-info-fields"><Form.Group controlId="score-court"><Form.Label>场地</Form.Label><Form.Control value={court} onChange={e=>setCourt(e.target.value)} placeholder="如 1号场"/></Form.Group><Form.Group controlId="score-referee"><Form.Label>裁判</Form.Label><Form.Control value={referee} onChange={e=>setReferee(e.target.value)} placeholder="裁判姓名"/></Form.Group></div><Form.Group controlId="score-notes"><Form.Label>内部备注</Form.Label><Form.Control as="textarea" rows={2} value={notes} onChange={e=>setNotes(e.target.value)}/></Form.Group></details>
+            </fieldset>
           </>
         )}
       </Modal.Body>
       <Modal.Footer className="border-0 pt-0">
         {editing ? (
           <>
-            {hasExistingScore && (
-              <Button variant="outline-danger" onClick={clearScore} className="rounded-3 px-4 me-auto">
+            {hasExistingScore && allowClear && (
+              <Button variant="outline-danger" disabled={saving} onClick={clearScore} className="rounded-3 px-4 me-auto">
                 清空比分
               </Button>
             )}
-            <Button variant="light" onClick={() => setEditing(false)} className="rounded-3 px-4">取消</Button>
-            <Button variant="primary" onClick={submit} className="rounded-3 px-4">保存比分</Button>
+            <Button variant="light" disabled={saving} onClick={()=>hasExistingScore?setEditing(false):onHide()} className="rounded-3 px-4">取消</Button>
+            <Button variant="primary" disabled={saving} onClick={submit} className="rounded-3 px-4">{saving?<><span className="spinner-border spinner-border-sm me-2" aria-hidden="true"/>保存中…</>:hasExistingScore?'保存更正':'保存比分'}</Button>
           </>
         ) : (
           <>
             <Button variant="light" onClick={onHide} className="rounded-3 px-4">关闭</Button>
-            <Button variant="warning" onClick={() => setEditing(true)} className="rounded-3 px-4">编辑</Button>
+            {!readOnly && detailMatchId===match.id && <Button variant="warning" onClick={() => setEditing(true)} className="rounded-3 px-4">编辑</Button>}
           </>
         )}
       </Modal.Footer>

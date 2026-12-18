@@ -1,0 +1,170 @@
+
+/* WHU Tennis Tournament Detail */
+
+.whu-detail-header {
+  padding: 25px 0 20px;
+  border-bottom: 1px solid #EEE6F2;
+}
+
+.whu-event-selector {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.whu-event-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 14px;
+
+  border: 1px solid #E8DDED;
+  border-radius: 13px;
+  background: #fff;
+  color: #403448;
+  text-align: left;
+  cursor: pointer;
+
+  transition: all .2s ease;
+}
+
+.whu-event-option:hover {
+  border-color: #B78ACD;
+  background: #FCF9FE;
+  transform: translateY(-2px);
+}
+
+.whu-event-option.active {
+  border: 1.5px solid #7B1FA2;
+  background: #F7EFFB;
+  box-shadow: 0 4px 12px rgba(123, 31, 162, .09);
+}
+
+.whu-event-option-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #F3E8FA;
+  font-size: 20px;
+}
+
+.whu-event-option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.whu-event-option-content strong {
+  color: #382442;
+  font-size: var(--whu-text-body);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.whu-event-option-content small {
+  color: #95849E;
+  font-size: var(--whu-text-caption);
+}
+
+.whu-event-selected-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #7B1FA2;
+  color: white;
+  font-size: var(--whu-text-caption);
+  font-weight: bold;
+}
+
+.whu-detail-stage-tabs .nav-link {
+  color: #786783;
+  font-weight: 600;
+  border-radius: 9px 9px 0 0;
+}
+
+.whu-detail-stage-tabs .nav-link.active {
+  color: #7B1FA2;
+  font-weight: 750;
+  border-color: #E8DDED #E8DDED #fff;
+}
+
+.whu-detail-stage-tabs .nav-link:hover {
+  color: #7B1FA2;
+}
+
+.whu-detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 30px 20px;
+  border: 1px dashed #DCC7EA;
+  border-radius: 15px;
+  background: #FCFAFD;
+  text-align: center;
+}
+
+.whu-detail-empty-icon {
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.whu-detail-empty h6 {
+  color: #493456;
+  font-weight: 750;
+}
+
+.whu-detail-empty p {
+  color: #92849A;
+  font-size: var(--whu-text-label);
+  margin: 5px 0 12px;
+}
+
+@media (max-width: 992px) {
+  .whu-event-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .whu-detail-header {
+    padding-top: 15px;
+  }
+
+  .whu-event-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .whu-event-option {
+    min-height: 75px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .whu-event-option-icon {
+    width: 33px;
+    height: 33px;
+    font-size: 17px;
+  }
+
+  .whu-event-option-content strong {
+    font-size: var(--whu-text-caption);
+  }
+
+  .whu-event-option-content small {
+    font-size: var(--whu-text-caption);
+  }
+}
